@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sciences Po English Mastery — Adaptive Exam & Lexicon Trainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Crimson Pro"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#18181B',
+            navy: {
+              800: '#1E293B',
+              900: '#0F172A',
+            },
+            gold: {
+              500: '#D97706',
+              600: '#B45309',
+            },
+            crimson: {
+              700: '#991B1B',
+              800: '#7F1D1D',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #18181B;
+      font-family: 'Inter', sans-serif;
+    }
+    .clickable-word {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 2px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .clickable-word:hover {
+      background-color: #FEF3C7;
+      color: #92400E;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 3px;
+    }
+    .clickable-word.active-lookup {
+      background-color: #FDE68A;
+      color: #78350F;
+      font-weight: 600;
+    }
+    .blank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      margin: 0 2px;
+      border-radius: 6px;
+      background-color: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+      vertical-align: baseline;
+      user-select: none;
+    }
+    .blank-pill.active {
+      background-color: #991B1B;
+      color: #FFFFFF;
+      border-color: #7F1D1D;
+      box-shadow: 0 1px 3px rgba(153, 27, 27, 0.3);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-ink">
+
+  <!-- Top Academic Navigation Bar -->
+  <header class="bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center font-serif font-bold text-xl tracking-tight text-navy-900 shadow-inner">
+          SP
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-lg sm:text-xl leading-tight tracking-wide">Sciences Po English Mastery</h1>
+          <p class="text-[11px] text-slate-400 uppercase tracking-widest hidden md:block">Adaptive Active Tests & French Lexicon Trainer</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl overflow-x-auto">
+        <button onclick="switchTab('practice')" id="tab-practice" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-navy-900 shadow-sm whitespace-nowrap cursor-pointer">
+          Practice
+        </button>
+        <button onclick="switchTab('vocab')" id="tab-vocab" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <span>Vocabulary</span>
+          <span id="nav-vocab-count" class="px-1.5 py-0.2 text-[10px] rounded-full bg-amber-500 text-navy-900 font-bold">0</span>
+        </button>
+        <button onclick="switchTab('history')" id="tab-history" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <span>History</span>
+          <span id="nav-history-count" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-amber-300 font-semibold">0</span>
+        </button>
+        <button onclick="switchTab('import')" id="tab-import" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white whitespace-nowrap cursor-pointer">
+          Data & API
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: PRACTICE ENGINE ==================== -->
+    <section id="view-practice" class="space-y-5">
+
+      <!-- Training Controls & Live Session Score Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Training Mode</label>
+            <select id="filter-mode" onchange="startNewSession()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="adaptive">Smart Adaptive Mix</option>
+              <option value="random">Random Shuffle</option>
+              <option value="weakest">Mistakes & Weakest Only</option>
+              <option value="sequential">Sequential Order</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Grammar Topic</label>
+            <select id="filter-category" onchange="startNewSession()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="ALL">All Topics</option>
+              <option value="Articles">Articles (a / an / the / Ø)</option>
+              <option value="Relatives">Relatives</option>
+              <option value="Conditionals">Conditionals</option>
+              <option value="Vocabulary / False Friends">Vocabulary / False Friends</option>
+              <option value="Adverbs">Adverbs</option>
+              <option value="Verb Tenses">Verb Tenses</option>
+              <option value="Prepositions">Prepositions</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Specific Test</label>
+            <select id="filter-test" onchange="startNewSession()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="ALL">All Loaded Tests</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Questions</label>
+            <select id="filter-count" onchange="startNewSession()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="ALL">All Matching</option>
+              <option value="10">10 Questions</option>
+              <option value="16">16 Questions</option>
+              <option value="25">25 Questions</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Session Metrics & Stop/Score Button -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-1.5 text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Live Session</div>
+            <div class="text-xs sm:text-sm font-mono font-bold text-navy-900">
+              Answered: <span id="session-answered">0</span> / <span id="session-pool-total">0</span>
+              <span class="mx-1.5 text-slate-300">|</span>
+              Score: <span id="session-percent" class="text-amber-600">0%</span>
+            </div>
+          </div>
+
+          <button onclick="finishAndScoreSession()" id="btn-stop-score" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-900 font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Stop & Score Test</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="question-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all">
+        <!-- Card Header -->
+        <div class="bg-slate-50/95 border-b border-slate-200/80 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="q-test-badge" class="px-2.5 py-1 rounded-md bg-navy-900 text-white text-xs font-mono font-semibold">Test 1 · 1.1</span>
+            <span id="q-category-badge" class="px-2.5 py-1 rounded-md bg-slate-200/80 text-slate-700 text-xs font-semibold">Articles</span>
+            <span id="q-mastery-badge" class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-medium border border-blue-200">New</span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span id="session-streak-badge" class="hidden px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-semibold">🔥 0</span>
+            <button id="timer-toggle-btn" onclick="toggleExamTimer()" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+              <span>⏱</span>
+              <span id="timer-display">Timer: Off</span>
+            </button>
+            <button onclick="speakCurrentSentence()" class="p-1.5 rounded-lg text-slate-500 hover:text-navy-900 hover:bg-slate-200/60 transition cursor-pointer" title="Listen to British English pronunciation">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            </button>
+            <span id="queue-counter" class="text-xs font-mono text-slate-400">Item 1 / 62</span>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-5 sm:p-8 space-y-6">
+          <!-- Instruction -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="q-instruction" class="text-xs font-semibold uppercase tracking-wider text-crimson-700">
+              Supply "a(n)", "the", or Zero Article (Ø) where necessary:
+            </div>
+            <span class="text-[11px] text-slate-400 italic">Tip: Click or highlight any word to translate into French</span>
+          </div>
+
+          <!-- Context / Full Passage Box (Rendered cleanly ONCE via DOM TreeWalker) -->
+          <div id="q-passage-box" class="hidden bg-paper border-l-4 border-amber-500 rounded-r-xl p-4 sm:p-5 text-base sm:text-lg text-slate-800 leading-relaxed font-serif">
+            <div class="no-translate text-[10px] font-sans font-bold uppercase tracking-wider text-amber-800 mb-1.5">Full Passage Context</div>
+            <div id="q-passage-text"></div>
+          </div>
+
+          <!-- Main Interactive Sentence Prompt -->
+          <div id="q-prompt-container" class="text-xl sm:text-2xl font-serif text-ink leading-relaxed">
+          </div>
+
+          <!-- Dynamic Input Area -->
+          <div id="q-input-area" class="pt-1 space-y-3">
+          </div>
+
+          <!-- Action Buttons Row -->
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="btn-submit" onclick="checkAnswer()" class="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+                <span>Check Answer</span>
+                <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-slate-700 rounded text-slate-200 font-mono">↵</kbd>
+              </button>
+              <button id="btn-next" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-crimson-700 hover:bg-crimson-800 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+                <span>Next Question</span>
+                <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-crimson-800 rounded text-red-100 font-mono">↵</kbd>
+              </button>
+              <button onclick="skipQuestion()" id="btn-skip" class="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-sm font-medium transition cursor-pointer">
+                Skip
+              </button>
+            </div>
+
+            <!-- AI Tutor Action Triggers -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="askAIExplain()" id="btn-ai-explain" class="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                <span>✨ Explain Rule (AI)</span>
+              </button>
+              <button onclick="askAIGenerateDrills()" id="btn-ai-drills" class="px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                <span>🎯 3 Similar Drills (AI)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Feedback Banner -->
+          <div id="feedback-box" class="hidden rounded-xl p-4 sm:p-5 border transition-all">
+          </div>
+
+          <!-- AI Tutor Response Panel -->
+          <div id="ai-panel" class="hidden rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-white p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-900">
+                <span>✨ Gemini Grammar & Exam Tutor</span>
+              </div>
+              <button onclick="document.getElementById('ai-panel').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs cursor-pointer">Close ✕</button>
+            </div>
+            <div id="ai-panel-content" class="text-sm text-slate-700 leading-relaxed space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VOCABULARY & FLASHCARDS ==================== -->
+    <section id="view-vocab" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-serif font-bold text-2xl text-navy-900">Personal French-English Lexicon</h2>
+          <p class="text-sm text-slate-500">Click or highlight any word during grammar practice to translate it into French and save it here.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleFlashcardMode()" id="btn-flashcard-toggle" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-semibold hover:bg-navy-800 transition cursor-pointer">
+            Start Flashcard Review
+          </button>
+          <button onclick="exportVocabCSV()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition cursor-pointer">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Manual Add Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-2.5">
+        <input type="text" id="manual-vocab-en" placeholder="English word or idiom (e.g., touch off)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
+        <input type="text" id="manual-vocab-fr" placeholder="French translation (e.g., déclencher)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
+        <button onclick="addManualVocab()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-900 font-bold text-xs sm:text-sm transition whitespace-nowrap cursor-pointer">
+          + Add Word
+        </button>
+      </div>
+
+      <!-- Interactive Flashcard Study Box -->
+      <div id="flashcard-stage" class="hidden bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Recall Flashcards</span>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleFlashcardDirection()" id="fc-dir-btn" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 hover:bg-slate-200 cursor-pointer">
+              Direction: EN → FR
+            </button>
+            <button onclick="toggleFlashcardMode()" class="text-xs text-slate-500 hover:text-ink underline cursor-pointer">Exit Deck</button>
+          </div>
+        </div>
+
+        <div onclick="flipFlashcard()" class="cursor-pointer max-w-xl mx-auto min-h-[220px] rounded-2xl border-2 border-slate-200 bg-paper hover:border-navy-800 transition p-8 flex flex-col items-center justify-center text-center shadow-inner select-none">
+          <div id="fc-side-label" class="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-3">ENGLISH TERM (CLICK OR SPACE TO FLIP)</div>
+          <div id="fc-main-text" class="font-serif font-bold text-3xl text-navy-900 mb-3">harbinger</div>
+          <div id="fc-context-text" class="text-sm text-slate-600 italic max-w-md">"...and a harbinger of its repudiation."</div>
+        </div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button onclick="rateFlashcard(false)" class="px-5 py-2.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-semibold text-sm hover:bg-red-100 transition cursor-pointer">
+            Still Learning (Repeat)
+          </button>
+          <button onclick="rateFlashcard(true)" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition cursor-pointer">
+            Mastered ✓
+          </button>
+        </div>
+      </div>
+
+      <!-- Saved Vocabulary List -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
+          <input type="text" id="vocab-search" oninput="renderVocabList()" placeholder="Search saved English words or French translations..." class="w-full max-w-md bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
+          <span id="vocab-total-label" class="text-xs font-mono text-slate-500 whitespace-nowrap">0 terms</span>
+        </div>
+        <div id="vocab-list-container" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto">
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SESSION HISTORY & DRILL-DOWN ==================== -->
+    <section id="view-history" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-serif font-bold text-2xl text-navy-900">Session History & Mistake Review</h2>
+          <p class="text-sm text-slate-500">Click any past test session to inspect every answer and re-practice your missed questions.</p>
+        </div>
+        <button onclick="clearSessionHistory()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-red-50 hover:text-crimson-700 hover:border-red-200 transition self-start sm:self-center cursor-pointer">
+          Clear History
+        </button>
+      </div>
+
+      <!-- Session Inspection Drawer / Panel -->
+      <div id="history-detail-panel" class="hidden bg-white rounded-2xl border-2 border-navy-800/20 shadow-md overflow-hidden">
+        <div class="bg-navy-900 text-white p-5 sm:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span id="hd-mode" class="px-2.5 py-0.5 rounded-md bg-amber-500 text-navy-900 text-xs font-bold">Smart Adaptive Mix</span>
+              <span id="hd-date" class="text-xs text-slate-300 font-mono">Dec 6, 2026</span>
+            </div>
+            <h3 id="hd-title" class="font-serif font-bold text-2xl mt-1.5">Session Score: 80% (12 / 15)</h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="hd-retry-wrong-btn" onclick="retrySessionQuestions(true)" class="px-4 py-2 rounded-xl bg-crimson-700 hover:bg-crimson-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+              Retry Missed Questions (0)
+            </button>
+            <button onclick="retrySessionQuestions(false)" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition cursor-pointer">
+              Retry Full Session
+            </button>
+            <button onclick="closeHistoryDetail()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold cursor-pointer">
+              Close ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Tabs inside Inspection View -->
+        <div class="bg-slate-50 px-5 sm:px-7 py-3 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-1.5">
+            <button onclick="filterHistoryDetail('ALL')" id="hdf-ALL" class="hdf-btn px-3 py-1 rounded-lg text-xs font-semibold bg-navy-900 text-white cursor-pointer">All Items</button>
+            <button onclick="filterHistoryDetail('WRONG')" id="hdf-WRONG" class="hdf-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-red-50 cursor-pointer">Wrong Only</button>
+            <button onclick="filterHistoryDetail('CORRECT')" id="hdf-CORRECT" class="hdf-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-emerald-50 cursor-pointer">Correct Only</button>
+          </div>
+          <span id="hd-duration" class="text-xs font-mono text-slate-500">Duration: 2m 15s</span>
+        </div>
+
+        <!-- Attempts List -->
+        <div id="hd-attempts-list" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+        </div>
+      </div>
+
+      <!-- Chronological List of Past Sessions -->
+      <div id="history-sessions-list" class="space-y-3">
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DATA IMPORT, ANALYTICS & API SETTINGS ==================== -->
+    <section id="view-import" class="hidden space-y-6">
+      <!-- Mastery Overview Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Loaded Items</div>
+          <div id="stat-total-q" class="text-3xl font-serif font-bold text-navy-900 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">Tests 1 & 38 preloaded</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Mastered (3x)</div>
+          <div id="stat-mastered-q" class="text-3xl font-serif font-bold text-emerald-700 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">Solidified rules</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-crimson-700">Review Needed</div>
+          <div id="stat-mistakes-q" class="text-3xl font-serif font-bold text-crimson-700 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">Flagged for repetition</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">Saved Lexicon</div>
+          <div id="stat-vocab-q" class="text-3xl font-serif font-bold text-amber-700 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">EN-FR vocabulary items</div>
+        </div>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div>
+          <h3 class="font-serif font-bold text-xl text-navy-900">Accuracy & Weakness Diagnosis by Grammar Topic</h3>
+          <p class="text-xs text-slate-500">Smart Adaptive Mode automatically weights future random draws toward categories with lower accuracy.</p>
+        </div>
+        <div id="category-stats-list" class="space-y-3.5 pt-1">
+        </div>
+      </div>
+
+      <!-- Gemini API Configuration -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h3 class="font-serif font-bold text-xl text-navy-900">Gemini AI Configuration</h3>
+            <p class="text-sm text-slate-600 mt-1">Enables AI lookup for uncommon words not in the internal French dictionary, detailed grammar rule explanations, open-ended sentence grading, and custom drill generation.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold whitespace-nowrap">Offline + AI Ready</span>
+        </div>
+
+        <div class="pt-2">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Gemini API Key (Optional in Canvas; required for standalone browser hosting)</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="password" id="custom-api-key" placeholder="AIzaSy..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-800">
+            <button onclick="saveApiKey()" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800 transition cursor-pointer">Save Key</button>
+          </div>
+          <p id="api-key-status" class="text-xs text-slate-400 mt-1.5">Internal French lexicon & grammar rules work 100% offline; Gemini API enriches unknown words & extra drills.</p>
+        </div>
+      </div>
+
+      <!-- Bulk JSON Importer for Tests 2 to 75 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div>
+          <h3 class="font-serif font-bold text-xl text-navy-900">Bulk Import Active Tests (Tests 2 – 75)</h3>
+          <p class="text-sm text-slate-600 mt-1">Paste JSON question arrays extracted from your NotebookLM here to expand your database seamlessly while preserving all history and progress.</p>
+        </div>
+
+        <textarea id="json-import-input" rows="7" placeholder='[
+  {
+    "id": "t2-2.1-1",
+    "test": 2,
+    "section": "2.1",
+    "category": "Articles",
+    "type": "article",
+    "instruction": "Supply a(n), the, or Ø:",
+    "prompt": "He has ___ great deal of influence in ___ media.",
+    "answers": ["a"],
+    "rule": "Fixed expression: a great deal of."
+  }
+]' class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy-800"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button onclick="importCustomJSON()" class="px-5 py-2.5 rounded-xl bg-crimson-700 hover:bg-crimson-800 text-white text-sm font-semibold transition cursor-pointer">
+            Import Questions into Database
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button onclick="exportFullBackup()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+              Backup All Data (.json)
+            </button>
+            <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50 cursor-pointer">
+              Reset Progress
+            </button>
+          </div>
+        </div>
+        <div id="import-status-msg" class="hidden text-sm font-medium rounded-xl p-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FLOATING CLICK-TO-TRANSLATE POPOVER ==================== -->
+  <div id="word-popover" class="hidden fixed z-50 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border-2 border-navy-800/15 p-4 transition-opacity">
+    <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+      <div>
+        <span id="pop-word" class="font-serif font-bold text-xl text-navy-900">word</span>
+        <span id="pop-pos" class="ml-1.5 text-[11px] font-mono text-slate-400 italic">lexicon</span>
+      </div>
+      <button onclick="closeWordPopover()" class="text-slate-400 hover:text-slate-700 text-sm px-1.5 py-0.5 rounded hover:bg-slate-100 cursor-pointer">✕</button>
+    </div>
+    <div class="py-2.5 space-y-1.5">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">French Translation</div>
+      <div id="pop-translation" class="text-base font-bold text-crimson-700">
+        <span class="animate-pulse text-slate-400 text-sm">Translating...</span>
+      </div>
+      <div id="pop-note" class="text-xs text-slate-600 leading-snug"></div>
+      <div id="pop-custom-fr-box" class="hidden pt-1">
+        <input type="text" id="pop-custom-fr-input" placeholder="Enter French translation..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-navy-800">
+      </div>
+    </div>
+    <button id="pop-save-btn" onclick="saveCurrentPopoverWord()" class="w-full mt-1 py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+      <span>+ Save to Vocabulary</span>
+    </button>
+  </div>
+
+  <!-- ==================== SESSION SUMMARY MODAL ==================== -->
+  <div id="session-summary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-navy-900 text-white p-6 text-center space-y-2">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-mono font-semibold uppercase tracking-wider">
+          Session Completed & Saved
+        </div>
+        <h3 id="sum-score-big" class="font-serif font-bold text-5xl text-white">85%</h3>
+        <p id="sum-ratio-sub" class="text-sm text-slate-300">11 correct out of 13 answered · Time: 1m 42s</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Breakdown by Grammar Category</h4>
+          <div id="sum-category-list" class="space-y-2 max-h-36 overflow-y-auto pr-1">
+          </div>
+        </div>
+
+        <div id="sum-missed-wrapper" class="hidden">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-crimson-700 mb-1.5">Missed Items in This Session</h4>
+          <div id="sum-missed-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs">
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+          <button onclick="inspectLatestSessionFromModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Inspect Answers in History
+          </button>
+          <button onclick="closeSummaryAndStartNew()" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-900 text-xs sm:text-sm font-bold transition cursor-pointer">
+            Start New Session
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <h4 class="font-serif font-bold text-xl text-navy-900">Reset All Progress & History?</h4>
+      <p class="text-sm text-slate-600">This will clear your mastery streaks, session history, and saved vocabulary cards. Imported tests will remain.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('reset-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+        <button onclick="executeResetProgress()" class="px-4 py-2 rounded-xl bg-crimson-700 text-white text-sm font-semibold hover:bg-crimson-800 cursor-pointer">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Banner -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 border border-slate-700">
+    <span id="toast-text">Saved!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE PRELOADED DATASET: TEST ACTIF N° 1 & TEST ACTIF N° 38
+    // =========================================================================
+    const PASSAGE_1_1 = "Raymond Aron was both [1] embodiment of [2] French political dialectic and [3] harbinger of its repudiation. [4] leftist when it was advisable to be [5] Gaullist, [6] democrat in [7] area when communism was [8] moral duty, he was mistrusted by both sides. He was [9] member of that most suspect, if not despised, of [10] tribes : [11] liberal moderates. It would be false to call him [12] centrist : he was, more precisely, other than socialist or conservative [13] peculiarly American product of [14] very French education.";
+
+    const PASSAGE_1_7 = "[1] March 5, 1981, Marianne B. walked [2] a Lübeck courtroom and fired six shots [3] the back [4] a man [5] trial [6] killing her youngest daughter. She was eventually sentenced [7] six years [8] jail [9] manslaughter, but not before her case touched [10] a media storm.";
+
+    const INITIAL_QUESTIONS = [
+      // --- TEST 1 · 1.1: ARTICLES (All 14 blanks) ---
+      { id: "t1-1.1-1", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 1,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [1]:',
+        prompt: "Raymond Aron was both [1] embodiment of the French political dialectic.",
+        answers: ["the"], rule: "'Embodiment' is uniquely determined by 'of the French political dialectic', requiring the definite article 'the'." },
+      { id: "t1-1.1-2", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 2,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [2]:',
+        prompt: "Raymond Aron was both the embodiment of [2] French political dialectic and a harbinger of its repudiation.",
+        answers: ["the"], rule: "Specific reference to a defined intellectual tradition ('French political dialectic') takes 'the'." },
+      { id: "t1-1.1-3", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 3,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [3]:',
+        prompt: "...and [3] harbinger of its repudiation.",
+        answers: ["a"], rule: "'Harbinger' starts with an aspirated /h/ consonant sound, taking 'a'." },
+      { id: "t1-1.1-4", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 4,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [4]:',
+        prompt: "[4] leftist when it was advisable to be a Gaullist...",
+        answers: ["a"], rule: "Singular countable noun denoting a political role/identity requires 'a'." },
+      { id: "t1-1.1-5", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 5,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [5]:',
+        prompt: "A leftist when it was advisable to be [5] Gaullist...",
+        answers: ["a"], rule: "Unlike French ('être gaulliste'), English requires 'a' before a singular countable noun denoting political affiliation." },
+      { id: "t1-1.1-6", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 6,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [6]:',
+        prompt: "...[6] democrat in an area when communism was a moral duty...",
+        answers: ["a"], rule: "Singular countable noun denoting political stance takes 'a'." },
+      { id: "t1-1.1-7", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 7,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [7]:',
+        prompt: "...a democrat in [7] area when communism was a moral duty...",
+        answers: ["an"], rule: "'Area' starts with a vowel sound (/ˈeə.ri.ə/), requiring 'an'." },
+      { id: "t1-1.1-8", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 8,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [8]:',
+        prompt: "...when communism was [8] moral duty, he was mistrusted by both sides.",
+        answers: ["a"], rule: "'Duty' is a singular countable noun here, requiring 'a'." },
+      { id: "t1-1.1-9", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 9,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [9]:',
+        prompt: "He was [9] member of that most suspect, if not despised, of tribes...",
+        answers: ["a"], rule: "'Member' is singular countable and non-unique, requiring 'a'." },
+      { id: "t1-1.1-10", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 10,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [10]:',
+        prompt: "He was a member of that most suspect, if not despised, of [10] tribes : the liberal moderates.",
+        answers: ["0", "ø", "none", ""], rule: "Zero Article (Ø): General plural noun in a generic/partitive construction ('of tribes') takes no article." },
+      { id: "t1-1.1-11", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 11,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [11]:',
+        prompt: "...of tribes : [11] liberal moderates.",
+        answers: ["the"], rule: "Identifies a specific, well-defined political group/tribe ('the liberal moderates')." },
+      { id: "t1-1.1-12", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 12,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [12]:',
+        prompt: "It would be false to call him [12] centrist...",
+        answers: ["a"], rule: "Singular countable noun designating a category/type requires 'a'." },
+      { id: "t1-1.1-13", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 13,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [13]:',
+        prompt: "...he was, more precisely, other than socialist or conservative [13] peculiarly American product...",
+        answers: ["a"], rule: "Singular countable noun phrase ('peculiarly American product') introduced as a classification takes 'a'." },
+      { id: "t1-1.1-14", test: 1, section: "1.1", category: "Articles", type: "article", passage: PASSAGE_1_1, blankNum: 14,
+        instruction: 'Supply "a(n)", "the", or Zero Article (Ø) for blank [14]:',
+        prompt: "...a peculiarly American product of [14] very French education.",
+        answers: ["a"], rule: "Singular countable noun modified by 'very French' takes 'a'." },
+
+      // --- TEST 1 · 1.2: RELATIVES (All 5 items) ---
+      { id: "t1-1.2-1", test: 1, section: "1.2", category: "Relatives", type: "fill", blankNum: 1,
+        instruction: "Add the appropriate relative pronoun (or Ø if omitted):",
+        prompt: "Helen of Troy was the most beautiful woman [1] ever walked the earth.",
+        answers: ["that", "who"], rule: "After a superlative ('the most beautiful'), 'that' is preferred in classic British grammar (though 'who' is also grammatical)." },
+      { id: "t1-1.2-2", test: 1, section: "1.2", category: "Relatives", type: "fill", blankNum: 1,
+        instruction: "Add the appropriate relative pronoun:",
+        prompt: "The Smiths, [1] house you bought several years ago, are back in town.",
+        answers: ["whose"], rule: "'Whose' expresses possession ('their house') for both people and things." },
+      { id: "t1-1.2-3", test: 1, section: "1.2", category: "Relatives", type: "fill", blankNum: 1,
+        instruction: "Add the appropriate relative pronoun (or Ø):",
+        prompt: "He was ill at ease in the journalist's role [1] he took up after the war.",
+        answers: ["which", "that", "0", "ø"], rule: "Inanimate antecedent ('role') as direct object takes 'which', 'that', or zero relative (Ø)." },
+      { id: "t1-1.2-4", test: 1, section: "1.2", category: "Relatives", type: "fill", blankNum: 1,
+        instruction: "Add the appropriate relative pronoun:",
+        prompt: "The Giant Panda, [1] is nearly extinct, lives in China.",
+        answers: ["which"], rule: "Non-defining relative clause (set off by commas) with an animal/thing antecedent must use 'which' (never 'that')." },
+      { id: "t1-1.2-5", test: 1, section: "1.2", category: "Relatives", type: "fill", blankNum: 1,
+        instruction: "Add the appropriate relative pronoun (or Ø if omitted):",
+        prompt: "It is all [1] I can do to help them.",
+        answers: ["0", "ø", "that"], rule: "After indefinite quantifiers like 'all', 'everything', or 'nothing', the contact clause (Ø) or 'that' is used (never 'which' or 'what')." },
+
+      // --- TEST 1 · 1.3: CONDITIONALS & SENTENCE COMPLETION (All 3 items) ---
+      { id: "t1-1.3-1", test: 1, section: "1.3", category: "Conditionals", type: "open",
+        instruction: "Complete the sentence respecting English sequence of tenses:",
+        prompt: "If the weather is fine tomorrow, .........",
+        referenceAnswer: "we'll go for a walk.",
+        rule: "First Conditional (Real future possibility): If + Present Simple ('is'), Future Simple ('will + base verb') in the main clause." },
+      { id: "t1-1.3-2", test: 1, section: "1.3", category: "Conditionals", type: "open",
+        instruction: "Complete the sentence respecting English sequence of tenses:",
+        prompt: "Had I known you were coming, .........",
+        referenceAnswer: "I would have made other arrangements.",
+        rule: "Third Conditional with formal inversion ('Had I known' = 'If I had known'): requires the Past Conditional ('would have + past participle') in the main clause." },
+      { id: "t1-1.3-3", test: 1, section: "1.3", category: "Conditionals", type: "open",
+        instruction: "Complete the sentence respecting English sequence of tenses:",
+        prompt: "If you told him the truth, .........",
+        referenceAnswer: "he would be surprised.",
+        rule: "Second Conditional (Hypothetical present/future): If + Preterite ('told'), Present Conditional ('would + base verb') in the main clause." },
+
+      // --- TEST 1 · 1.4: VOCABULARY / FALSE FRIENDS (All 5 items) ---
+      { id: "t1-1.4-1", test: 1, section: "1.4", category: "Vocabulary / False Friends", type: "choice",
+        instruction: "Choose the appropriate word from the alternatives given in brackets:",
+        prompt: "I am (deceived, disappointed) by his failure to keep a solemn promise.",
+        options: ["deceived", "disappointed"], answers: ["disappointed"],
+        rule: "False friend: French 'déçu' translates to 'disappointed'. 'Deceived' means 'trompé / dupé'." },
+      { id: "t1-1.4-2", test: 1, section: "1.4", category: "Vocabulary / False Friends", type: "choice",
+        instruction: "Choose the appropriate word from the alternatives given in brackets:",
+        prompt: "Will you sit down? Mr Brown will see you (presently, at present).",
+        options: ["presently", "at present"], answers: ["presently"],
+        rule: "'Presently' means 'shortly / in a few minutes' (bientôt). 'At present' means 'currently / right now'." },
+      { id: "t1-1.4-3", test: 1, section: "1.4", category: "Vocabulary / False Friends", type: "choice",
+        instruction: "Choose the appropriate word from the alternatives given in brackets:",
+        prompt: "The river was so (large, wide) you could barely see the other side.",
+        options: ["large", "wide"], answers: ["wide"],
+        rule: "Distance from one bank/side to the other is 'wide' (largeur). 'Large' refers to overall size or volume (grand)." },
+      { id: "t1-1.4-4", test: 1, section: "1.4", category: "Vocabulary / False Friends", type: "choice",
+        instruction: "Choose the appropriate word from the alternatives given in brackets:",
+        prompt: "Graham Greene is (currently, actually) living in Nice.",
+        options: ["currently", "actually"], answers: ["currently"],
+        rule: "False friend: French 'actuellement' translates to 'currently'. 'Actually' means 'in fact / really' (en réalité)." },
+      { id: "t1-1.4-5", test: 1, section: "1.4", category: "Vocabulary / False Friends", type: "choice",
+        instruction: "Choose the appropriate word from the alternatives given in brackets:",
+        prompt: "I was very (chancy, lucky), I managed to get two tickets for the match.",
+        options: ["chancy", "lucky"], answers: ["lucky"],
+        rule: "'Lucky' means fortunate. 'Chancy' means risky or uncertain (hasardeux)." },
+
+      // --- TEST 1 · 1.5: ADVERBS PLACEMENT (All 4 items) ---
+      { id: "t1-1.5-1", test: 1, section: "1.5", category: "Adverbs", type: "rewrite",
+        instruction: "Put the adverb in brackets in the correct place in the sentence: (widely)",
+        prompt: "His work has been exhibited throughout France (widely).",
+        answers: ["His work has been widely exhibited throughout France."],
+        rule: "Adverbs of manner/degree modifying a passive participle sit between the last auxiliary ('been') and the main past participle ('exhibited')." },
+      { id: "t1-1.5-2", test: 1, section: "1.5", category: "Adverbs", type: "rewrite",
+        instruction: "Put the time adverbials in the correct order and place: (in the year 1022, in the morning, at 6, on Christmas day)",
+        prompt: "He died (in the year 1022, in the morning, at 6, on Christmas day).",
+        answers: ["He died at 6 in the morning, on Christmas day, in the year 1022."],
+        rule: "English time expressions follow strict order from most specific/shortest unit to broadest/longest: hour → part of day → day → year." },
+      { id: "t1-1.5-3", test: 1, section: "1.5", category: "Adverbs", type: "rewrite",
+        instruction: "Put the adverbs in brackets in the correct place in the sentence: (suddenly, fixedly)",
+        prompt: "He dropped his suitcase and stared at me (suddenly, fixedly).",
+        answers: ["He suddenly dropped his suitcase and stared at me fixedly."],
+        rule: "'Suddenly' goes in mid-position before the first verb ('dropped'), while 'fixedly' (manner) goes in end-position after the object ('at me')." },
+      { id: "t1-1.5-4", test: 1, section: "1.5", category: "Adverbs", type: "rewrite",
+        instruction: "Put the adverbs in brackets in the correct place in the sentence: (sometimes, certainly)",
+        prompt: "The economic situation in France, as bleak as it may look, is dominated by the American dollar (sometimes, certainly).",
+        answers: ["The economic situation in France, as bleak as it may sometimes look, is certainly dominated by the American dollar."],
+        rule: "Frequency adverb 'sometimes' sits between modal auxiliary ('may') and lexical verb ('look'); certainty adverb 'certainly' sits after the 'be' auxiliary ('is')." },
+
+      // --- TEST 1 · 1.6: VERB TENSES & FORMS (All 5 items) ---
+      { id: "t1-1.6-1", test: 1, section: "1.6", category: "Verb Tenses", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank using the appropriate form of the verb in brackets:",
+        prompt: "Mary said she [1] (to see) him the day before.",
+        answers: ["had seen"], rule: "Reported speech backshift: past time reference ('the day before') after a past reporting verb ('said') requires the Past Perfect ('had seen')." },
+      { id: "t1-1.6-2", test: 1, section: "1.6", category: "Verb Tenses", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank using the appropriate form of the verb in brackets:",
+        prompt: "He [1] (to teach) Latin by his mother. But he has forgotten most of it.",
+        answers: ["was taught"], rule: "Completed past action in the passive voice ('by his mother') requires the Past Simple passive ('was taught')." },
+      { id: "t1-1.6-3", test: 1, section: "1.6", category: "Verb Tenses", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank using the appropriate form of the verb in brackets:",
+        prompt: "It is high time you [1] (to leave). You are going to be late.",
+        answers: ["left"], rule: "The idiom 'It is (high) time + subject' requires the modal preterite ('left') to express an overdue present action." },
+      { id: "t1-1.6-4", test: 1, section: "1.6", category: "Verb Tenses", type: "multi-fill",
+        instruction: "Fill in the blanks using the appropriate forms of the verbs in brackets:",
+        prompt: "It is no use [1] (to try, to convince) him. He [2] (not, to listen) to you.",
+        answers: ["trying to convince", "won't listen"], rule: "1: 'It is no use' is followed by the gerund (-ing). 2: Refusal/prediction in the future uses 'won't listen' (or 'will not listen')." },
+      { id: "t1-1.6-5", test: 1, section: "1.6", category: "Verb Tenses", type: "multi-fill",
+        instruction: "Fill in the blanks using the appropriate forms of the verbs in brackets:",
+        prompt: "We always [1] (to go) to Greece for Easter, but this year we [2] (to go) to Turkey.",
+        answers: ["go", "are going"], rule: "1: Habitual action ('always') takes Present Simple ('go'). 2: Temporary exception/arranged plan ('this year') takes Present Continuous ('are going')." },
+
+      // --- TEST 1 · 1.7: PREPOSITIONS (All 10 blanks) ---
+      { id: "t1-1.7-1", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 1,
+        instruction: 'Blank [1] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "[1] March 5, 1981, Marianne B. walked into a Lübeck courtroom...",
+        answers: ["on"], rule: "Specific calendar dates always take the preposition 'On'." },
+      { id: "t1-1.7-2", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 2,
+        instruction: 'Blank [2] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "On March 5, 1981, Marianne B. walked [2] a Lübeck courtroom...",
+        answers: ["into"], rule: "Movement from outside to inside an enclosed space takes 'into'." },
+      { id: "t1-1.7-3", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 3,
+        instruction: 'Blank [3] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "...and fired six shots [3] the back of a man...",
+        answers: ["into"], rule: "Penetration/impact into a target takes 'into' ('fired shots into the back')." },
+      { id: "t1-1.7-4", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 4,
+        instruction: 'Blank [4] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "...fired six shots into the back [4] a man on trial...",
+        answers: ["of"], rule: "Possessive/partitive relation: 'the back of a man'." },
+      { id: "t1-1.7-5", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 5,
+        instruction: 'Blank [5] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "...a man [5] trial for killing her youngest daughter.",
+        answers: ["on"], rule: "Fixed legal collocation: 'to be on trial'." },
+      { id: "t1-1.7-6", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 6,
+        instruction: 'Blank [6] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "...a man on trial [6] killing her youngest daughter.",
+        answers: ["for"], rule: "Cause/charge in legal contexts: 'on trial for [doing something]'." },
+      { id: "t1-1.7-7", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 7,
+        instruction: 'Blank [7] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "She was eventually sentenced [7] six years in jail for manslaughter...",
+        answers: ["to"], rule: "Legal collocation: 'to be sentenced to [a penalty/term]'." },
+      { id: "t1-1.7-8", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 8,
+        instruction: 'Blank [8] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "She was eventually sentenced to six years [8] jail for manslaughter...",
+        answers: ["in"], rule: "Location inside a prison institution: 'in jail'." },
+      { id: "t1-1.7-9", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 9,
+        instruction: 'Blank [9] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "She was eventually sentenced to six years in jail [9] manslaughter...",
+        answers: ["for"], rule: "Reason/offense for which someone is convicted: 'sentenced ... for manslaughter'." },
+      { id: "t1-1.7-10", test: 1, section: "1.7", category: "Prepositions", type: "fill", passage: PASSAGE_1_7, blankNum: 10,
+        instruction: 'Blank [10] — Choose from "for", "in", "into", "of", "off", "on", "to":',
+        prompt: "...but not before her case touched [10] a media storm.",
+        answers: ["off"], rule: "Phrasal verb 'to touch off' means to trigger or spark a sudden reaction/storm." },
+
+      // --- TEST 38 · 38.5: RELATIVES (All 4 items) ---
+      { id: "t38-38.5-1", test: 38, section: "38.5", category: "Relatives", type: "multi-fill",
+        instruction: "Fill in the blanks choosing the appropriate relative pronouns:",
+        prompt: "The best book [1] was ever written on the subject is by one John Smith [2] you'll find mentioned in all the current literature.",
+        answers: ["that", "whom"], rule: "1: 'that' follows the superlative 'The best book'. 2: 'whom' (or 'who') is the object of 'find' referring to a person." },
+      { id: "t38-38.5-2", test: 38, section: "38.5", category: "Relatives", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank choosing the appropriate relative pronoun:",
+        prompt: "The reviewer, [1] name was withheld by the T.L.S., turned out to be the Regius Professor of Moral and Pastoral Theology.",
+        answers: ["whose"], rule: "Possessive relative pronoun 'whose' ('the reviewer's name')." },
+      { id: "t38-38.5-3", test: 38, section: "38.5", category: "Relatives", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank choosing the appropriate relative pronoun:",
+        prompt: "He doesn't know to [1] he should write for information.",
+        answers: ["whom"], rule: "Immediately after a preposition ('to'), the objective form 'whom' is mandatory for people." },
+      { id: "t38-38.5-4", test: 38, section: "38.5", category: "Relatives", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank choosing the appropriate relative pronoun:",
+        prompt: "He is very fond of fishing, [1] is quite normal at his age.",
+        answers: ["which"], rule: "'Which' is used when the antecedent is the entire preceding clause (sentential relative)." },
+
+      // --- TEST 38 · 38.6: ADVERBS (All 3 items) ---
+      { id: "t38-38.6-1", test: 38, section: "38.6", category: "Adverbs", type: "rewrite",
+        instruction: "Put the adverb in brackets in the correct place in the sentence: (soon)",
+        prompt: "I realized he was pulling my leg (soon).",
+        answers: ["I soon realized he was pulling my leg."],
+        rule: "Adverbs of indefinite time ('soon') normally take mid-position directly before a simple lexical verb." },
+      { id: "t38-38.6-2", test: 38, section: "38.6", category: "Adverbs", type: "rewrite",
+        instruction: "Put the adverb in brackets in the correct place in the sentence: (yet)",
+        prompt: "I haven't finished writing that letter (yet).",
+        answers: ["I haven't finished writing that letter yet."],
+        rule: "In negative sentences, 'yet' is placed at the very end of the clause." },
+      { id: "t38-38.6-3", test: 38, section: "38.6", category: "Adverbs", type: "rewrite",
+        instruction: "Put the adverb phrase in brackets in the correct place in the sentence: (very carefully)",
+        prompt: "He read the agreement (very carefully).",
+        answers: ["He read the agreement very carefully."],
+        rule: "Adverbs of manner never sit between a transitive verb ('read') and its direct object ('the agreement'); they go in end-position." },
+
+      // --- TEST 38 · 38.7: VERBS (All 5 items) ---
+      { id: "t38-38.7-1", test: 38, section: "38.7", category: "Verb Tenses", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank using the appropriate form of the verb in brackets:",
+        prompt: "It is well worth [1] (to have) lunch at 'The Anchor'. The food is delicious.",
+        answers: ["having"], rule: "The expression 'to be worth' is always followed by the -ing form (gerund)." },
+      { id: "t38-38.7-2", test: 38, section: "38.7", category: "Verb Tenses", type: "multi-fill",
+        instruction: "Fill in the blanks using the appropriate forms of the verbs in brackets:",
+        prompt: "I wish I [1] (not, to throw away) all the old Baedekers my aunt [2] (to leave) me. Now, they [3] (to be) worth a lot of money.",
+        answers: ["had not thrown away", "left", "would be"], rule: "1: Regret about the past after 'I wish' takes Past Perfect ('had not thrown away' / 'hadn't thrown away'). 2: Completed past event takes Preterite ('left'). 3: Unreal present consequence takes Conditional ('would be')." },
+      { id: "t38-38.7-3", test: 38, section: "38.7", category: "Verb Tenses", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank using the appropriate form of the verb in brackets:",
+        prompt: "You shouldn't have given the money without [1] (to ask) for a receipt.",
+        answers: ["asking"], rule: "Any verb immediately following a preposition ('without') must take the -ing form." },
+      { id: "t38-38.7-4", test: 38, section: "38.7", category: "Verb Tenses", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank using the appropriate form of the verb in brackets:",
+        prompt: "When he [1] (to bring) to trial, he'll have to account for a number of things.",
+        answers: ["is brought"], rule: "In future time clauses introduced by 'when', English uses the Present Simple ('is brought') instead of 'will be'." },
+      { id: "t38-38.7-5", test: 38, section: "38.7", category: "Verb Tenses", type: "fill", blankNum: 1,
+        instruction: "Fill in the blank using the appropriate form of the verb in brackets:",
+        prompt: "I must remember [1] (to switch off) the light when I go to bed.",
+        answers: ["to switch off"], rule: "'Remember + to-infinitive' refers to a future duty not to forget (whereas 'remember + -ing' recalls a past memory)." },
+
+      // --- TEST 38 · 38.8: PREPOSITIONS (All 3 items / 5 blanks) ---
+      { id: "t38-38.8-1", test: 38, section: "38.8", category: "Prepositions", type: "multi-fill",
+        instruction: 'Fill in the blanks choosing from (at, back, in, off):',
+        prompt: "He called me last night, but he became so unpleasant that I had to ring [1]. He called me [2] this morning to say he was very sorry.",
+        answers: ["off", "back"], rule: "British English: 'ring off' = hang up the phone; 'call someone back' = return a phone call." },
+      { id: "t38-38.8-2", test: 38, section: "38.8", category: "Prepositions", type: "fill", blankNum: 1,
+        instruction: 'Fill in the blank choosing from (at, back, in, off):',
+        prompt: "Sorry we didn't go with you, but we were put [1] by the weather.",
+        answers: ["off"], rule: "Phrasal verb 'to be put off by' = to be discouraged or deterred by." },
+      { id: "t38-38.8-3", test: 38, section: "38.8", category: "Prepositions", type: "multi-fill",
+        instruction: 'Fill in the blanks choosing from (at, back, in, off):',
+        prompt: "He was killed [1] action [2] the very end of the war.",
+        answers: ["in", "at"], rule: "Collocations: 'killed in action' (KIA) and 'at the end of' (point in time)." }
+    ];
+
+    // =========================================================================
+    // 2. EMBEDDED OFFLINE ENGLISH -> FRENCH GLOSSARY
+    // =========================================================================
+    const OFFLINE_DICTIONARY = {
+      "embodiment": { fr: "incarnation, personnification", pos: "noun", note: "Tangible or visible form of an idea or quality." },
+      "dialectic": { fr: "dialectique", pos: "noun", note: "Inquiry into logical contradictions and political synthesis." },
+      "harbinger": { fr: "signe avant-coureur, précurseur", pos: "noun", note: "Person or thing that announces the approach of another." },
+      "repudiation": { fr: "répudiation, rejet", pos: "noun", note: "Rejection of a proposal, idea, or authority." },
+      "leftist": { fr: "homme de gauche, gauchiste", pos: "noun/adj", note: "Person with left-wing political views." },
+      "advisable": { fr: "judicieux, conseillé, opportun", pos: "adj", note: "Sensible and recommended." },
+      "gaullist": { fr: "gaulliste", pos: "noun/adj", note: "Supporter of General Charles de Gaulle." },
+      "democrat": { fr: "démocrate", pos: "noun", note: "Advocate of democracy." },
+      "area": { fr: "domaine, région, époque", pos: "noun", note: "Field of activity or geographic region." },
+      "communism": { fr: "communisme", pos: "noun", note: "Political ideology." },
+      "moral": { fr: "moral", pos: "adj", note: "Concerned with principles of right and wrong." },
+      "duty": { fr: "devoir, obligation", pos: "noun", note: "Moral or legal obligation." },
+      "mistrusted": { fr: "suscitait la méfiance, se méfiait de", pos: "verb", note: "Regarded with suspicion (infinitive: to mistrust)." },
+      "mistrust": { fr: "méfiance, se méfier de", pos: "noun/verb", note: "Lack of trust or suspicion." },
+      "both": { fr: "les deux", pos: "det", note: "Two people or things regarded together." },
+      "sides": { fr: "côtés, camps", pos: "noun", note: "Opposing factions or positions." },
+      "member": { fr: "membre", pos: "noun", note: "Person belonging to a group or society." },
+      "suspect": { fr: "suspect, douteux", pos: "adj", note: "Regarded with suspicion." },
+      "despised": { fr: "méprisé", pos: "adj/verb", note: "Felt contempt or deep repugnance for (infinitive: to despise)." },
+      "despise": { fr: "mépriser", pos: "verb", note: "Feel contempt or a deep repugnance for." },
+      "tribes": { fr: "tribus, clans", pos: "noun", note: "Distinct social or political groups." },
+      "tribe": { fr: "tribu, clan", pos: "noun", note: "Distinct social or political group." },
+      "liberal": { fr: "libéral", pos: "adj/noun", note: "Favoring individual liberty and moderate reform." },
+      "moderates": { fr: "modérés", pos: "noun", note: "People who hold moderate political views." },
+      "false": { fr: "faux, inexact", pos: "adj", note: "Not according with truth or fact." },
+      "centrist": { fr: "centriste", pos: "noun/adj", note: "Person holding moderate political views." },
+      "precisely": { fr: "précisément, justement", pos: "adv", note: "In exact terms; without vagueness." },
+      "other": { fr: "autre", pos: "adj/pron", note: "'Other than' = autre que / en dehors de." },
+      "peculiarly": { fr: "singulièrement, tout particulièrement", pos: "adv", note: "Especially or uniquely." },
+      "product": { fr: "produit, pur produit", pos: "noun", note: "Result of an educational or cultural process." },
+      "education": { fr: "éducation, formation", pos: "noun", note: "Process of systematic instruction." },
+      "earth": { fr: "terre, monde", pos: "noun", note: "The planet or world." },
+      "several": { fr: "plusieurs", pos: "determiner", note: "More than two but not many." },
+      "ill": { fr: "mal (ill at ease = mal à l'aise)", pos: "adj/adv", note: "'Ill at ease' means uncomfortable or embarrassed." },
+      "ease": { fr: "aisance (ill at ease = mal à l'aise)", pos: "noun", note: "Absence of difficulty or effort." },
+      "role": { fr: "rôle", pos: "noun", note: "Function assumed or part played by a person." },
+      "extinct": { fr: "éteint, disparu (espèce)", pos: "adj", note: "Having no living members." },
+      "weather": { fr: "temps (météo)", pos: "noun", note: "State of the atmosphere (never takes 'a')." },
+      "fine": { fr: "beau (temps), bien", pos: "adj", note: "Clear, bright, and pleasant." },
+      "tomorrow": { fr: "demain", pos: "adv", note: "On the day after today." },
+      "arrangements": { fr: "dispositions, préparatifs", pos: "noun", note: "Plans or preparations for a future event." },
+      "truth": { fr: "vérité", pos: "noun", note: "That which is true or in accordance with fact." },
+      "deceived": { fr: "trompé, dupé (faux-ami !)", pos: "verb/adj", note: "False friend: does NOT mean 'déçu' (disappointed)." },
+      "disappointed": { fr: "déçu", pos: "adj", note: "Sad or displeased because hopes were not fulfilled." },
+      "failure": { fr: "échec, manquement", pos: "noun", note: "Lack of success or neglect of duty." },
+      "solemn": { fr: "solennel", pos: "adj", note: "Formal and dignified; serious." },
+      "promise": { fr: "promesse", pos: "noun", note: "Declaration or assurance that one will do something." },
+      "presently": { fr: "bientôt, sous peu (faux-ami !)", pos: "adv", note: "In a short time; soon (British English)." },
+      "river": { fr: "fleuve, rivière", pos: "noun", note: "Large natural stream of water." },
+      "wide": { fr: "large (en largeur)", pos: "adj", note: "Of great width from side to side." },
+      "large": { fr: "grand, vaste (faux-ami !)", pos: "adj", note: "Of considerable size or extent." },
+      "barely": { fr: "à peine", pos: "adv", note: "Only just; almost not." },
+      "currently": { fr: "actuellement, en ce moment", pos: "adv", note: "At the present time." },
+      "actually": { fr: "en fait, en réalité (faux-ami !)", pos: "adv", note: "False friend: does NOT mean 'actuellement'." },
+      "chancy": { fr: "risqué, hasardeux", pos: "adj", note: "Uncertain; subject to chance." },
+      "lucky": { fr: "chanceux, avoir de la chance", pos: "adj", note: "Having, bringing, or resulting from good luck." },
+      "managed": { fr: "réussi à, parvenu à", pos: "verb", note: "Succeeded in surviving or achieving something." },
+      "widely": { fr: "largement, à grande échelle", pos: "adv", note: "Over a large area or range; extensively." },
+      "exhibited": { fr: "exposé, présenté", pos: "verb", note: "Publicly displayed in an art gallery or museum." },
+      "throughout": { fr: "partout dans, tout au long de", pos: "prep", note: "In every part of a place or object." },
+      "died": { fr: "est mort (inf. to die)", pos: "verb", note: "Past tense of die." },
+      "dropped": { fr: "a laissé tomber, a lâché", pos: "verb", note: "Let or make something fall vertically." },
+      "suitcase": { fr: "valise", pos: "noun", note: "Case with a handle and hinged lid used for carrying clothes." },
+      "stared": { fr: "a fixé du regard, a dévisagé", pos: "verb", note: "Looked fixedly or vacantly at someone or something." },
+      "fixedly": { fr: "fixement", pos: "adv", note: "In a steady, unwavering manner." },
+      "bleak": { fr: "morose, sombre, peu encourageant", pos: "adj", note: "Cold, miserable, or offering little hope." },
+      "dominated": { fr: "dominé", pos: "verb", note: "Had a commanding influence on." },
+      "forgotten": { fr: "oublié (part. passé de forget)", pos: "verb", note: "Past participle of forget." },
+      "late": { fr: "en retard, tard", pos: "adj/adv", note: "Doing something or taking place after the expected time." },
+      "convince": { fr: "convaincre", pos: "verb", note: "Cause someone to believe firmly in the truth of something." },
+      "courtroom": { fr: "salle d'audience", pos: "noun", note: "Room in which a court of law meets." },
+      "fired": { fr: "a tiré (coups de feu)", pos: "verb", note: "Discharged a gun or other weapon." },
+      "shots": { fr: "coups de feu, tirs", pos: "noun", note: "Firing of a gun or cannon." },
+      "trial": { fr: "procès (on trial = en procès / jugé)", pos: "noun", note: "Formal examination of evidence before a judge." },
+      "youngest": { fr: "benjamine, la plus jeune", pos: "adj", note: "Superlative of young." },
+      "eventually": { fr: "finalement, au bout du compte (faux-ami !)", pos: "adv", note: "In the end, especially after a long delay." },
+      "sentenced": { fr: "condamné (à une peine)", pos: "verb", note: "Declared the punishment decided for an offender." },
+      "jail": { fr: "prison", pos: "noun", note: "Place for the confinement of people accused or convicted of a crime." },
+      "manslaughter": { fr: "homicide involontaire", pos: "noun", note: "Unlawful killing without malice aforethought." },
+      "case": { fr: "affaire (judiciaire), cas", pos: "noun", note: "Legal action or matter." },
+      "touched": { fr: "a déclenché (touch off = déclencher)", pos: "verb", note: "Part of phrasal verb 'touch off' (spark/trigger)." },
+      "storm": { fr: "tempête, tollé (media storm = tempête médiatique)", pos: "noun", note: "Violent disturbance or uproar." },
+      "subject": { fr: "sujet", pos: "noun", note: "Topic or theme." },
+      "mentioned": { fr: "mentionné, cité", pos: "verb", note: "Referred to briefly." },
+      "current": { fr: "actuel, contemporain", pos: "adj", note: "Belonging to the present time." },
+      "literature": { fr: "littérature, documentation", pos: "noun", note: "Written works or published writings on a subject." },
+      "reviewer": { fr: "critique (littéraire)", pos: "noun", note: "Person who writes critical appraisals of books or plays." },
+      "withheld": { fr: "retenu, passé sous silence (de withhold)", pos: "verb", note: "Refused to give or disclose." },
+      "theology": { fr: "théologie", pos: "noun", note: "Study of the nature of God and religious belief." },
+      "fond": { fr: "friand de, aimer beaucoup (fond of)", pos: "adj", note: "Having an affection or liking for." },
+      "fishing": { fr: "la pêche", pos: "noun", note: "Activity of catching fish." },
+      "realized": { fr: "s'est rendu compte (faux-ami !)", pos: "verb", note: "Became fully aware of as a fact (not 'réaliser' un projet)." },
+      "pulling": { fr: "tirer (pulling my leg = me faire marcher)", pos: "verb", note: "Idiom: 'to pull someone's leg' = to tease or joke with someone." },
+      "leg": { fr: "jambe (pull my leg = me faire marcher)", pos: "noun", note: "Idiom: 'pulling my leg' = deceiving playfully." },
+      "agreement": { fr: "accord, contrat", pos: "noun", note: "Negotiated and legally binding arrangement." },
+      "worth": { fr: "qui vaut la peine / une valeur", pos: "adj", note: "Equivalent in value to; deserving of." },
+      "delicious": { fr: "délicieux", pos: "adj", note: "Highly pleasant to the taste." },
+      "aunt": { fr: "tante", pos: "noun", note: "Sister of one's father or mother." },
+      "receipt": { fr: "reçu, quittance", pos: "noun", note: "Silent 'p' (/rɪˈsiːt/). Written acknowledgment of payment." },
+      "account": { fr: "rendre compte de (account for)", pos: "verb", note: "Phrasal verb 'account for' = explain or justify." },
+      "unpleasant": { fr: "désagréable", pos: "adj", note: "Causing discomfort, unhappiness, or revulsion." },
+      "ring": { fr: "sonner / raccrocher (ring off = raccrocher)", pos: "verb", note: "British English: 'ring off' = end a phone call." },
+      "switch": { fr: "éteindre (switch off)", pos: "verb", note: "Phrasal verb 'switch off' = turn off an electrical device." }
+    };
+
+    const INITIAL_VOCAB = [
+      { word: "harbinger", translation: "signe avant-coureur, précurseur", context: "Raymond Aron was both the embodiment of the French political dialectic and a harbinger of its repudiation.", dateAdded: new Date().toISOString(), mastery: 0 },
+      { word: "repudiation", translation: "répudiation, rejet", context: "...and a harbinger of its repudiation.", dateAdded: new Date().toISOString(), mastery: 0 },
+      { word: "manslaughter", translation: "homicide involontaire", context: "She was eventually sentenced to six years in jail for manslaughter.", dateAdded: new Date().toISOString(), mastery: 0 },
+      { word: "withheld", translation: "retenu, passé sous silence (de withhold)", context: "The reviewer, whose name was withheld by the T.L.S., turned out to be...", dateAdded: new Date().toISOString(), mastery: 0 }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      QUESTIONS: 'sp_questions_v4',
+      PROGRESS: 'sp_progress_v4',
+      VOCAB: 'sp_vocab_v4',
+      HISTORY: 'sp_session_history_v4',
+      API_KEY: 'sp_gemini_key_v4'
+    };
+
+    let questionsDB = [];
+    let progressMap = {};
+    let vocabDeck = [];
+    let sessionHistory = [];
+
+    // Active Session State
+    let currentSessionId = null;
+    let isSessionSaved = false;
+    let isSavingSessionLock = false;
+    let sessionQueue = [];
+    let currentIndex = 0;
+    let currentQuestion = null;
+    let isChecked = false;
+    let currentSessionStartTime = Date.now();
+    let currentSessionModeLabel = "Smart Adaptive Mix";
+    let currentSessionAttempts = [];
+    let sessionStreak = 0;
+// ... existing code ... -->
+        const savedV = localStorage.getItem(STORAGE_KEYS.VOCAB);
+        vocabDeck = savedV ? JSON.parse(savedV) : [...INITIAL_VOCAB];
+
+        const savedH = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        const rawHistory = savedH ? JSON.parse(savedH) : [];
+        sessionHistory = deduplicateSessionHistory(rawHistory);
+        if (sessionHistory.length !== rawHistory.length) {
+          localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(sessionHistory));
+        }
+
+        const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+// ... existing code ... -->
+    function saveHistory() {
+      sessionHistory = deduplicateSessionHistory(sessionHistory);
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(sessionHistory));
+      updateBadges();
+    }
+
+    function generateUniqueSessionId() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return `sess-${crypto.randomUUID()}`;
+      }
+      return `sess-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function deduplicateSessionHistory(list) {
+      if (!Array.isArray(list)) return [];
+      const seenIds = new Set();
+      const seenSignatures = new Set();
+      const cleaned = [];
+
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const id = item.id || generateUniqueSessionId();
+        const attemptsSig = Array.isArray(item.attempts)
+          ? item.attempts.map(a => `${a.questionId}:${a.userAnswer}:${a.isCorrect}`).join('|')
+          : '';
+        // Detect accidental double-saves occurring within the same minute with identical attempts & mode
+        const minuteBucket = item.timestamp ? Math.floor(new Date(item.timestamp).getTime() / 60000) : 0;
+        const contentSignature = `${item.mode}|${item.totalAnswered}|${item.correctCount}|${minuteBucket}|${attemptsSig}`;
+
+        if (seenIds.has(id) || (attemptsSig && seenSignatures.has(contentSignature))) {
+          continue;
+        }
+        seenIds.add(id);
+        if (attemptsSig) seenSignatures.add(contentSignature);
+        cleaned.push({ ...item, id });
+      }
+      return cleaned;
+    }
+
+    function saveQuestionsDB() {
+// ... existing code ... -->
+    function startNewSession(customPool = null, customModeLabel = null) {
+      currentSessionId = generateUniqueSessionId();
+      isSessionSaved = false;
+      isSavingSessionLock = false;
+      currentSessionStartTime = Date.now();
+      currentSessionAttempts = [];
+      sessionStreak = 0;
+      updateLiveSessionHeader();
+// ... existing code ... -->
+    // =========================================================================
+    // 5. STOP & SCORE TEST + SESSION HISTORY PERSISTENCE
+    // =========================================================================
+    function finishAndScoreSession() {
+      if (isSavingSessionLock) return;
+
+      if (currentSessionAttempts.length === 0) {
+        showToast("Answer at least one question before stopping and scoring the test!");
+        return;
+      }
+
+      isSavingSessionLock = true;
+      try {
+        stopQuestionTimer();
+        closeWordPopover();
+
+        const totalAnswered = currentSessionAttempts.length;
+        const correctCount = currentSessionAttempts.filter(a => a.isCorrect).length;
+        const scorePercent = Math.round((correctCount / totalAnswered) * 100);
+        const durationSeconds = Math.max(1, Math.round((Date.now() - currentSessionStartTime) / 1000));
+        const activeId = currentSessionId || generateUniqueSessionId();
+
+        // Guard against duplicate saves if Stop & Score is clicked twice on the same session
+        const existingIndex = sessionHistory.findIndex(s => s.id === activeId);
+        if (!isSessionSaved && existingIndex === -1) {
+          const sessionRecord = {
+            id: activeId,
+            timestamp: new Date().toISOString(),
+            mode: currentSessionModeLabel,
+            scorePercent,
+            correctCount,
+            totalAnswered,
+            durationSeconds,
+            attempts: [...currentSessionAttempts]
+          };
+          sessionHistory.unshift(sessionRecord);
+          isSessionSaved = true;
+          saveHistory();
+        } else if (existingIndex !== -1) {
+          // Update existing record in place if re-triggered on the exact same session
+          sessionHistory[existingIndex] = {
+            ...sessionHistory[existingIndex],
+            scorePercent,
+            correctCount,
+            totalAnswered,
+            durationSeconds,
+            attempts: [...currentSessionAttempts]
+          };
+          saveHistory();
+        }
+
+        document.getElementById('sum-score-big').textContent = `${scorePercent}%`;
+// ... existing code ... -->
+        document.getElementById('session-summary-modal').classList.remove('hidden');
+      } finally {
+        setTimeout(() => {
+          isSavingSessionLock = false;
+        }, 300);
+      }
+    }
+
+    function inspectLatestSessionFromModal() {
+// ... existing code ... -->
+            <div class="flex items-center gap-3 self-end sm:self-center">
+              <div class="px-3.5 py-1.5 rounded-xl border font-mono font-bold text-base ${scoreBadgeClass}">
+                ${sess.scorePercent}% <span class="text-xs font-normal">(${sess.correctCount}/${sess.totalAnswered})</span>
+              </div>
+              <button onclick="deleteHistorySession(event, '${sess.id}')" class="p-2 rounded-lg text-slate-400 hover:text-crimson-700 hover:bg-red-50 transition cursor-pointer" title="Delete this session">
+                ✕
+              </button>
+              <span class="text-slate-400 text-sm">→</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteHistorySession(event, sessionId) {
+      if (event) event.stopPropagation();
+      sessionHistory = sessionHistory.filter(s => s.id !== sessionId);
+      if (inspectedSession && inspectedSession.id === sessionId) {
+        closeHistoryDetail();
+      }
+      saveHistory();
+      renderHistoryTab();
+      showToast("Session deleted from history.");
+    }
+
+    function openHistoryDetail(sessionId) {
+// ... existing code ... -->
+      // If mode === 'sequential', keep natural book order
+
+      if (maxCount !== 'ALL') {
+        const limit = parseInt(maxCount, 10);
+        if (!isNaN(limit) && limit > 0) {
+          pool = pool.slice(0, limit);
+        }
+      }
+
+      sessionQueue = pool;
+      currentIndex = 0;
+      renderCurrentQuestion();
+    }
